@@ -54,8 +54,33 @@ done:
     return rc;
 }
 
+static const char *invalidv4[] = {
+    "127.0.0.01",
+    "127.0.a.1",
+    "10",
+    "1.1.+1.1",
+    "1.1.-1.1",
+    "1.1..1",
+    "1.256.1.1",
+    0
+};
+
+static int IpAddr_create_fails_with_invalid_v4addr(const void *arg)
+{
+    (void)arg;
+    int rc = 1;
+    const char *str = arg;
+    PSC_IpAddr *sut = PSC_IpAddr_create(str);
+
+    ASSERT_NULL(sut, rc, str);
+
+    PSC_IpAddr_destroy(sut);
+    return rc;
+}
+
 void Register_PSC_IpAddr_tests(Testrun *run)
 {
     ADDRUN(run, TESTCASES(IpAddr_create_succeeds_with_valid_v4addr, validv4));
     ADDRUN(run, TESTCASES(IpAddr_create_succeeds_with_valid_v6addr, validv6));
+    ADDRUN(run, TESTCASES(IpAddr_create_fails_with_invalid_v4addr, invalidv4));
 }
