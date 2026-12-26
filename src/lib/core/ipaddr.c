@@ -70,8 +70,17 @@ static int parsev4(uint8_t *data, const char *buf)
 static int parsev6(uint8_t *data, const char *buf)
 {
     uint8_t taildat[16] = { 0 };
-    size_t len = 0;
+    int len = 0;
     int taillen = -1;
+    int explen = 16;
+
+    char *v4part = strrchr(buf, ':');
+    if (v4part && *++v4part && strchr(v4part, '.'))
+    {
+	if (parsev4(data, v4part) != 0) return -1;
+	*v4part = 0;
+	explen = 12;
+    }
 
     while (*buf)
     {
@@ -91,7 +100,7 @@ static int parsev6(uint8_t *data, const char *buf)
 	long word = strtol(buf, &endp, 16);
 	if (!endp || endp == buf || endp - buf > 4 || (*endp && *endp != ':')
 		|| errno == ERANGE || word < 0 || word > 0xffff) return -1;
-	if (len >= 16) return -1;
+	if (len >= explen) return -1;
 	static const char valid[] = "0123456789abcdefABCDEF";
 	while (buf != endp)
 	{
@@ -112,8 +121,8 @@ static int parsev6(uint8_t *data, const char *buf)
 	}
     }
 
-    if (taillen > 0) memcpy(data + 16 - taillen, taildat, taillen);
-    else if (len < 16) return -1; // reject missing parts
+    if (taillen > 0) memcpy(data + explen - taillen, taildat, taillen);
+    else if (taillen < 0 && len < explen) return -1; // reject missing parts
     return 0;
 }
 
