@@ -175,7 +175,7 @@ static void toString(PSC_IpAddr *self)
 	int needcolon = 0;
 	for (int i = 0; i < 8;)
 	{
-	    if (i == gap && gaplen > 0)
+	    if (i == gap && gaplen > 1)
 	    {
 		self->str[len++] = ':';
 		self->str[len++] = ':';
