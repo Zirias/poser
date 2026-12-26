@@ -51,10 +51,10 @@ static int parsev4(uint8_t *data, const char *buf)
 	errno = 0;
 	char *endp = 0;
 	long byte = strtol(bufp, &endp, 10);
-	if (!endp || endp == bufp || *endp != (i == 3 ? 0 : '.')
-		|| errno == ERANGE || byte < 0 || byte > 255) return -1;
+	if (!endp || endp == bufp || endp - bufp > 3
+		|| *endp != (i == 3 ? 0 : '.') || errno == ERANGE
+		|| byte < 0 || byte > 255) return -1;
 	v4dat[i] = byte;
-	if (*bufp == '0' && bufp+1 != endp) return -1; // reject leading 0
 	while (bufp != endp)
 	{
 	    // reject non-digit characters
@@ -85,7 +85,7 @@ static int parsev6(uint8_t *data, const char *buf)
 	errno = 0;
 	char *endp = 0;
 	long word = strtol(buf, &endp, 16);
-	if (!endp || endp == buf || (*endp && *endp != ':')
+	if (!endp || endp == buf || endp - buf > 4 || (*endp && *endp != ':')
 		|| errno == ERANGE || word < 0 || word > 0xffff) return -1;
 	if (len >= 16) return -1;
 	buf = endp;
@@ -105,7 +105,7 @@ static int parsev6(uint8_t *data, const char *buf)
     }
 
     if (taillen > 0) memcpy(data + 16 - taillen, taildat, taillen);
-    else if (len < 8) return -1; // reject missing parts
+    else if (len < 16) return -1; // reject missing parts
     return 0;
 }
 
