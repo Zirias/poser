@@ -75,6 +75,10 @@ static int parsev6(uint8_t *data, const char *buf)
 
     while (*buf)
     {
+	// skip single `:` only where allowed
+	if ((len > 0 || taillen > 0) && *buf
+		&& *buf == ':' && buf[1] != ':') ++buf;
+
 	if (taillen < 0 && buf[0] == ':' && buf[1] == ':')
 	{
 	    taillen = 0;
@@ -88,7 +92,13 @@ static int parsev6(uint8_t *data, const char *buf)
 	if (!endp || endp == buf || endp - buf > 4 || (*endp && *endp != ':')
 		|| errno == ERANGE || word < 0 || word > 0xffff) return -1;
 	if (len >= 16) return -1;
-	buf = endp;
+	static const char valid[] = "0123456789abcdefABCDEF";
+	while (buf != endp)
+	{
+	    // reject non-hexdigits
+	    if (!strchr(valid, (unsigned char)*buf)) return -1;
+	    ++buf;
+	}
 	if (taillen < 0)
 	{
 	    data[len++] = word >> 8;
@@ -100,8 +110,6 @@ static int parsev6(uint8_t *data, const char *buf)
 	    taildat[taillen++] = word & 0xff;
 	    len += 2;
 	}
-
-	if (*buf && *buf == ':' && buf[1] != ':') ++buf;
     }
 
     if (taillen > 0) memcpy(data + 16 - taillen, taildat, taillen);
