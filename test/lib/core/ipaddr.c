@@ -55,7 +55,7 @@ done:
 }
 
 static const char *invalidv4[] = {
-    "127.0.0.0001",
+    "127.0.0.01",
     "127.0.a.1",
     "10",
     "1.1.+1.1",
@@ -109,7 +109,6 @@ static int IpAddr_create_fails_with_invalid_v6addr(const void *arg)
 
 typedef const char *const strlist[];
 static const char *const *noncanon[] = {
-    (strlist){ "127.000.000.001", "127.0.0.1" },
     (strlist){ "fe80::1:0:0:0:0:1", "fe80:0:1::1" },
     (strlist){ "fe80:0:0:1:1::1", "fe80::1:1:0:0:1" },
     (strlist){ "::0001", "::1" },

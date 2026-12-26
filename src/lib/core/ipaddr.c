@@ -55,6 +55,7 @@ static int parsev4(uint8_t *data, const char *buf)
 		|| *endp != (i == 3 ? 0 : '.') || errno == ERANGE
 		|| byte < 0 || byte > 255) return -1;
 	v4dat[i] = byte;
+	if (*bufp == '0' && ++bufp != endp) return -1; // reject leading 0
 	while (bufp != endp)
 	{
 	    // reject non-digit characters
