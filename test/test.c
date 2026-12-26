@@ -126,7 +126,7 @@ Testcase **Testcase_createMany(const char *name, testfunc func,
     unsigned n = 0;
     while (arg[n]) ++n;
     size_t namelen = strlen(name);
-    int numlen = snprintf(0, 0, "%u", n);
+    int numlen = snprintf(0, 0, "%u", n-1);
 
     Testcase **cases = xmalloc((n+1) * sizeof cases);
     for (unsigned i = 0; i < n; ++i)
