@@ -117,6 +117,7 @@ static const char *const *noncanon[] = {
     (strlist){ "fe80:ffff::1.1.1.1", "fe80:ffff::101:101" },
     (strlist){ "1:2:3:4:5:6:1.2.3.4", "1:2:3:4:5:6:102:304" },
     (strlist){ "::FFFF", "::ffff" },
+    (strlist){ "fe80:ffff:1:2::a:b:c", "fe80:ffff:1:2:0:a:b:c" },
     0
 };
 
