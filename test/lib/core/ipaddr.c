@@ -32,6 +32,8 @@ static const char *validv6[] = {
     "fe80:1:1:1:1:1:1:1",
     "fe80::1",
     "::1",
+    "1::",
+    "::",
     0
 };
 
@@ -61,6 +63,8 @@ static const char *invalidv4[] = {
     "1.1..1",
     "1.256.1.1",
     "1.1.1.1.",
+    " 1.1.1.1",
+    "1.1.1.1 ",
     0
 };
 
@@ -79,11 +83,15 @@ static int IpAddr_create_fails_with_invalid_v4addr(const void *arg)
 static const char *invalidv6[] = {
     "hello",
     "fe80",
+    "fex0::1",
     "fe80:0:0:0:0:0:1",
     "::1::1",
     "fe80::00001",
     "fe80:0:0:0:0:0:0:1:",
     "fe80:0:0:0:0:0:0:+1",
+    "1:2:3:4::5:6:7:8",
+    "fe80:ffff:1.1.1.1",
+    "fe80:1.1.1.1::1",
     0
 };
 
@@ -103,9 +111,12 @@ typedef const char *const strlist[];
 static const char *const *noncanon[] = {
     (strlist){ "127.000.000.001", "127.0.0.1" },
     (strlist){ "fe80::1:0:0:0:0:1", "fe80:0:1::1" },
+    (strlist){ "fe80:0:0:1:1::1", "fe80::1:1:0:0:1" },
     (strlist){ "::0001", "::1" },
     (strlist){ "fe80:ffff:0:0:0:0:0:1", "fe80:ffff::1" },
     (strlist){ "fe80:ffff::1.1.1.1", "fe80:ffff::101:101" },
+    (strlist){ "1:2:3:4:5:6:1.2.3.4", "1:2:3:4:5:6:102:304" },
+    (strlist){ "::FFFF", "::ffff" },
     0
 };
 
