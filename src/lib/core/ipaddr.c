@@ -75,9 +75,10 @@ static int parsev6(uint8_t *data, const char *buf)
     int explen = 16;
 
     char *v4part = strrchr(buf, ':');
-    if (v4part && *++v4part && strchr(v4part, '.'))
+    if (v4part && v4part[1] && strchr(v4part+1, '.'))
     {
-	if (parsev4(data, v4part) != 0) return -1;
+	if (v4part > buf && *(v4part-1) != ':') *v4part = 0;
+	if (parsev4(data, ++v4part) != 0) return -1;
 	*v4part = 0;
 	explen = 12;
     }
@@ -121,8 +122,12 @@ static int parsev6(uint8_t *data, const char *buf)
 	}
     }
 
-    if (taillen > 0) memcpy(data + explen - taillen, taildat, taillen);
-    else if (taillen < 0 && len < explen) return -1; // reject missing parts
+    if (taillen >= 0)
+    {
+	if (len >= explen) return -1; // reject compressing nothing
+	if (taillen > 0) memcpy(data + explen - taillen, taildat, taillen);
+    }
+    else if (len < explen) return -1; // reject missing parts
     return 0;
 }
 
@@ -141,18 +146,30 @@ static void toString(PSC_IpAddr *self)
     else
     {
 	unsigned word[8];
+	struct { int pos; int len; } gaps[4] = {
+	    {0, 0}, {0, 0}, {0, 0}, {0, 0} };
+	int gapno = 0;
 	int gap = 0;
 	int gaplen = 0;
 	for (int i = 0; i < 8; ++i)
 	{
 	    if (!(word[i] = (self->data[2*i] << 8) | self->data[2*i+1]))
 	    {
-		if (i > gap + gaplen)
+		if (i > gaps[gapno].pos + gaps[gapno].len)
 		{
-		    gap = i;
-		    gaplen = 1;
+		    if (gaps[gapno].len) ++gapno;
+		    gaps[gapno].pos = i;
+		    gaps[gapno].len = 1;
 		}
-		else ++gaplen;
+		else ++gaps[gapno].len;
+	    }
+	}
+	for (int i = 0; i <= gapno; ++i)
+	{
+	    if (gaps[i].len > gaplen)
+	    {
+		gap = gaps[i].pos;
+		gaplen = gaps[i].len;
 	    }
 	}
 	int needcolon = 0;
