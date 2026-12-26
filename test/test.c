@@ -138,6 +138,7 @@ Testcase **Testcase_createMany(const char *name, testfunc func,
 	tc->arg = arg[i];
 	cases[i] = tc;
     }
+    cases[n] = 0;
 
     return cases;
 }
