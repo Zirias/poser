@@ -11,7 +11,6 @@ static const char *validv4[] = {
 
 static int IpAddr_create_succeeds_with_valid_v4addr(const void *arg)
 {
-    (void)arg;
     int rc = 1;
     const char *str = arg;
     PSC_IpAddr *sut = PSC_IpAddr_create(str);
@@ -38,7 +37,6 @@ static const char *validv6[] = {
 
 static int IpAddr_create_succeeds_with_valid_v6addr(const void *arg)
 {
-    (void)arg;
     int rc = 1;
     const char *str = arg;
     PSC_IpAddr *sut = PSC_IpAddr_create(str);
@@ -68,7 +66,6 @@ static const char *invalidv4[] = {
 
 static int IpAddr_create_fails_with_invalid_v4addr(const void *arg)
 {
-    (void)arg;
     int rc = 1;
     const char *str = arg;
     PSC_IpAddr *sut = PSC_IpAddr_create(str);
@@ -92,7 +89,6 @@ static const char *invalidv6[] = {
 
 static int IpAddr_create_fails_with_invalid_v6addr(const void *arg)
 {
-    (void)arg;
     int rc = 1;
     const char *str = arg;
     PSC_IpAddr *sut = PSC_IpAddr_create(str);
@@ -103,10 +99,40 @@ static int IpAddr_create_fails_with_invalid_v6addr(const void *arg)
     return rc;
 }
 
+typedef const char *const strlist[];
+static const char *const *noncanon[] = {
+    (strlist){ "127.000.000.001", "127.0.0.1" },
+    (strlist){ "fe80::1:0:0:0:0:1", "fe80:0:1::1" },
+    (strlist){ "::0001", "::1" },
+    (strlist){ "fe80:ffff:0:0:0:0:0:1", "fe80:ffff::1" },
+    (strlist){ "fe80:ffff::1.1.1.1", "fe80:ffff::101:101" },
+    0
+};
+
+static int IpAddr_create_from_noncanon_canonicalizes(const void *arg)
+{
+    int rc = 1;
+    const char *const *nc = arg;
+    const char *str = nc[0];
+    const char *expected = nc[1];
+    PSC_IpAddr *sut = PSC_IpAddr_create(str);
+
+    ASSERT_NONNULL(sut, rc, str);
+    if (!rc) goto done;
+
+    const char *tostr = PSC_IpAddr_string(sut);
+    ASSERT_STREQ(expected, tostr, rc);
+
+done:
+    PSC_IpAddr_destroy(sut);
+    return rc;
+}
+
 void Register_PSC_IpAddr_tests(Testrun *run)
 {
     ADDRUN(run, TESTCASES(IpAddr_create_succeeds_with_valid_v4addr, validv4));
     ADDRUN(run, TESTCASES(IpAddr_create_succeeds_with_valid_v6addr, validv6));
     ADDRUN(run, TESTCASES(IpAddr_create_fails_with_invalid_v4addr, invalidv4));
     ADDRUN(run, TESTCASES(IpAddr_create_fails_with_invalid_v6addr, invalidv6));
+    ADDRUN(run, TESTCASES(IpAddr_create_from_noncanon_canonicalizes, noncanon));
 }
