@@ -54,4 +54,19 @@ docs:
 	rm -fr html/*
 	doxygen
 
-.PHONY: docs
+ifndef ZIMK__RECURSE
+cleantest:
+	$(MAKE) -Ctest clean
+
+buildtest:
+	$(MAKE) -Ctest LIBDIR=../$(LIBDIR) INCLUDES=-I../include buildtests
+
+test:	cleantest buildtest
+	$(MAKE) -Ctest runtests
+
+DEBUGGER?=	lldb
+debugtest:	cleantest buildtest
+	cd test && $(DEBUGGER) ./test
+endif
+
+.PHONY: docs test cleantest buildtest debugtest
