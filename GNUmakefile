@@ -47,26 +47,12 @@ USES=			pkgconfig
 include zimk/zimk.mk
 
 $(call zinc, src/lib/core/core.mk)
+$(call zinc, src/test/test.mk)
 
 DOXYGEN?=	doxygen
 
 docs:
 	rm -fr html/*
 	doxygen
-
-ifndef ZIMK__RECURSE
-cleantest:
-	$(MAKE) -Ctest clean
-
-buildtest:
-	$(MAKE) -Ctest LIBDIR=../$(LIBDIR) INCLUDES=-I../include buildtests
-
-test:	cleantest buildtest
-	$(MAKE) -Ctest runtests
-
-DEBUGGER?=	lldb
-debugtest:	cleantest buildtest
-	cd test && $(DEBUGGER) ./test
-endif
 
 .PHONY: docs test cleantest buildtest debugtest

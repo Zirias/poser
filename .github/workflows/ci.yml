@@ -34,4 +34,12 @@ jobs:
         ${{matrix.no_sigfd}}
         ${{matrix.no_timfd}}
     - name: test
-      run: make test 2>&1
+      run: >-
+        make -j CFLAGS="${CI_CFLAGS}"
+        ${{matrix.atomics}}
+        ${{matrix.tls}}
+        ${{matrix.no_evfd}}
+        ${{matrix.no_epoll}}
+        ${{matrix.no_sigfd}}
+        ${{matrix.no_timfd}}
+        dotest

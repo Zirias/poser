@@ -19,7 +19,7 @@ defaults.mk
 /bin/
 /lib/
 /obj/
-/test/test
+/test/
 /dist/
 /html/
 html
