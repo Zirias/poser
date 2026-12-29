@@ -175,6 +175,7 @@ static const char *invalidprefix[] = {
     "fe80:1234:5678:90ab:cdef:1234:5678:90ab/ 127",
     "fe80:1:1:1:1:1:1:1/129",
     "fe80::1/56 ",
+    "::1/0128",
     0
 };
 
@@ -190,13 +191,14 @@ static int IpAddr_create_fails_with_invalid_prefixlen(const void *arg)
     return rc;
 }
 
-static const char *const *fulllen[] = {
+static const char *const *noncanonlen[] = {
     (strlist){ "fe80:0:1::1/128", "fe80:0:1::1" },
     (strlist){ "127.0.0.1/32", "127.0.0.1" },
+    (strlist){ "::1/008", "::1/8" },
     0
 };
 
-static int IpAddr_create_with_full_prefixlen_strips_prefix(const void *arg)
+static int IpAddr_create_with_noncanon_prefixlen_canonicalizes(const void *arg)
 {
     int rc = 1;
     const char *const *nc = arg;
@@ -225,5 +227,5 @@ void Register_PSC_IpAddr_tests(Testrun *run)
     REG(IpAddr_create_from_noncanon_canonicalizes, noncanon);
     REG(IpAddr_create_succeeds_with_valid_prefixlen, validprefix);
     REG(IpAddr_create_fails_with_invalid_prefixlen, invalidprefix);
-    REG(IpAddr_create_with_full_prefixlen_strips_prefix, fulllen);
+    REG(IpAddr_create_with_noncanon_prefixlen_canonicalizes, noncanonlen);
 }
