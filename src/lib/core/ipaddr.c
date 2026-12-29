@@ -264,8 +264,10 @@ SOEXPORT PSC_IpAddr *PSC_IpAddr_create(const char *str)
 	errno = 0;
 	char *endp = 0;
 	long prefixval = strtol(prstr, &endp, 10);
-	if (!endp || endp == prstr || *endp || errno == ERANGE
+	if (!endp || endp == prstr || endp - prstr > 3
+		|| *endp || errno == ERANGE
 		|| prefixval < 0 || prefixval > 128) return 0;
+	while (*prstr) if (!isdigit((unsigned char)*prstr++)) return 0;
 	prefixlen = prefixval;
     }
 
