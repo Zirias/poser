@@ -139,11 +139,91 @@ done:
     return rc;
 }
 
+static const char *validprefix[] = {
+    "127.0.0.1/8",
+    "192.168.255.1/31",
+    "8.8.8.8/0",
+    "fe80::1234:abcd/64",
+    "fe80:1234:5678:90ab:cdef:1234:5678:90ab/127",
+    "fe80:1:1:1:1:1:1:1/0",
+    "fe80::1/56",
+    0
+};
+
+static int IpAddr_create_succeeds_with_valid_prefixlen(const void *arg)
+{
+    int rc = 1;
+    const char *str = arg;
+    PSC_IpAddr *sut = PSC_IpAddr_create(str);
+
+    ASSERT_NONNULL(sut, rc, str);
+    if (!rc) goto done;
+
+    const char *tostr = PSC_IpAddr_string(sut);
+    ASSERT_STREQ(str, tostr, rc);
+
+done:
+    PSC_IpAddr_destroy(sut);
+    return rc;
+}
+
+static const char *invalidprefix[] = {
+    "127.0.0.1/33",
+    "192.168.255.1/-1",
+    "8.8.8.8/+1",
+    "fe80::1234:abcd /64",
+    "fe80:1234:5678:90ab:cdef:1234:5678:90ab/ 127",
+    "fe80:1:1:1:1:1:1:1/129",
+    "fe80::1/56 ",
+    0
+};
+
+static int IpAddr_create_fails_with_invalid_prefixlen(const void *arg)
+{
+    int rc = 1;
+    const char *str = arg;
+    PSC_IpAddr *sut = PSC_IpAddr_create(str);
+
+    ASSERT_NULL(sut, rc, str);
+
+    PSC_IpAddr_destroy(sut);
+    return rc;
+}
+
+static const char *const *fulllen[] = {
+    (strlist){ "fe80:0:1::1/128", "fe80:0:1::1" },
+    (strlist){ "127.0.0.1/32", "127.0.0.1" },
+    0
+};
+
+static int IpAddr_create_with_full_prefixlen_strips_prefix(const void *arg)
+{
+    int rc = 1;
+    const char *const *nc = arg;
+    const char *str = nc[0];
+    const char *expected = nc[1];
+    PSC_IpAddr *sut = PSC_IpAddr_create(str);
+
+    ASSERT_NONNULL(sut, rc, str);
+    if (!rc) goto done;
+
+    const char *tostr = PSC_IpAddr_string(sut);
+    ASSERT_STREQ(expected, tostr, rc);
+
+done:
+    PSC_IpAddr_destroy(sut);
+    return rc;
+}
+
+#define REG(f, a) ADDRUN(run, TESTCASES(f, a))
 void Register_PSC_IpAddr_tests(Testrun *run)
 {
-    ADDRUN(run, TESTCASES(IpAddr_create_succeeds_with_valid_v4addr, validv4));
-    ADDRUN(run, TESTCASES(IpAddr_create_succeeds_with_valid_v6addr, validv6));
-    ADDRUN(run, TESTCASES(IpAddr_create_fails_with_invalid_v4addr, invalidv4));
-    ADDRUN(run, TESTCASES(IpAddr_create_fails_with_invalid_v6addr, invalidv6));
-    ADDRUN(run, TESTCASES(IpAddr_create_from_noncanon_canonicalizes, noncanon));
+    REG(IpAddr_create_succeeds_with_valid_v4addr, validv4);
+    REG(IpAddr_create_succeeds_with_valid_v6addr, validv6);
+    REG(IpAddr_create_fails_with_invalid_v4addr, invalidv4);
+    REG(IpAddr_create_fails_with_invalid_v6addr, invalidv6);
+    REG(IpAddr_create_from_noncanon_canonicalizes, noncanon);
+    REG(IpAddr_create_succeeds_with_valid_prefixlen, validprefix);
+    REG(IpAddr_create_fails_with_invalid_prefixlen, invalidprefix);
+    REG(IpAddr_create_with_full_prefixlen_strips_prefix, fulllen);
 }
