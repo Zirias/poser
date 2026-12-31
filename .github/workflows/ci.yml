@@ -42,4 +42,4 @@ jobs:
         ${{matrix.no_epoll}}
         ${{matrix.no_sigfd}}
         ${{matrix.no_timfd}}
-        dotest
+        tests
