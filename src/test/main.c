@@ -4,12 +4,14 @@
 #include <stdlib.h>
 
 void Register_PSC_IpAddr_tests(Testrun *run);
+void Register_PSC_Queue_tests(Testrun *run);
 
 int main(void)
 {
     Testrun *run = Testrun_create();
 
     Register_PSC_IpAddr_tests(run);
+    Register_PSC_Queue_tests(run);
 
     puts("\n******");
     puts("POSER testrunner started.");

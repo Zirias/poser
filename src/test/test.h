@@ -5,6 +5,9 @@
 #include <stdio.h>
 #include <string.h>
 
+void *xmalloc(size_t sz);
+void *xrealloc(void *p, size_t sz);
+
 typedef struct Testrun Testrun;
 typedef struct Testcase Testcase;
 typedef int (*testfunc)(const void *arg);
@@ -44,5 +47,12 @@ void Testcase_destroy(Testcase *self);
     posertest___assertfail(rc, "`" #act "` has unexpected value", 0); \
     fprintf(stderr, "expected: %s\n", exp); \
     fprintf(stderr, "actual:   %s\n", act); } } while (0)
+#define ASSERT_PTREQ(exp, act, rc) do { if ((void *)act != (void *)exp) { \
+    posertest___assertfail(rc, "`" #act "` has unexpected value", 0); \
+    fprintf(stderr, "expected: %p\n", exp); \
+    fprintf(stderr, "actual:   %p\n", act); } } while (0)
+#define ASSERT_MEMEQ(exp, act, sz, rc) do { if (memcmp(exp, act, sz)) { \
+    posertest___assertfail(rc, \
+	    "`" #act "` has unexpected binary content", 0); } } while (0)
 
 #endif

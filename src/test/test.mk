@@ -1,4 +1,5 @@
 test_MODULES=		lib/core/ipaddr \
+			lib/core/queue \
 			main \
 			test
 
