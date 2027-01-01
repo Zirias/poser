@@ -13,6 +13,7 @@
 #define ATTR_FORMAT(x)
 #define ATTR_MALLOC
 #define ATTR_NONNULL(x)
+#define ATTR_NONSTR
 #define ATTR_NORETURN
 #define ATTR_RETNONNULL
 #define ATTR_PURE
@@ -59,6 +60,10 @@
 #    undef CMETHOD
 #    define ATTR_NONNULL(x) __attribute__ ((nonnull x))
 #    define CMETHOD __attribute__ ((nonnull (1)))
+#  endif
+#  if __has_attribute (nonstring)
+#    undef ATTR_NONSTR
+#    define ATTR_NONSTR __attribute__ ((nonstring))
 #  endif
 #  if __has_attribute (noreturn)
 #    undef ATTR_NORETURN
